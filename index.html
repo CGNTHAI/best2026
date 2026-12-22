@@ -13,14 +13,19 @@
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html{scroll-padding:76px 0 110px}
-body{margin:0;background:var(--page);color:var(--ink);font:400 16px/1.55 Anuphan,"Noto Sans Thai",Thonburi,"Leelawadee UI",sans-serif}
+body{margin:0;background:var(--page);color:var(--ink);font:400 16px/1.55 Anuphan,"Noto Sans Thai",Thonburi,"Leelawadee UI","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif}
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible{outline:3px solid var(--deep);outline-offset:2px}
 .wrap{max-width:680px;margin:0 auto;padding:0 16px}
 header{background:var(--orange);padding:32px 0 28px}
 h1{margin:0;font-size:clamp(30px,8.5vw,46px);line-height:1.1;font-weight:700;letter-spacing:-.02em;text-wrap:balance}
 header p{margin:10px 0 0;font-size:17px}
-.org{font-weight:600;margin:0 0 6px!important;font-size:16px!important}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}
+.lang{display:flex;background:#fff;border-radius:10px;padding:3px}
+.lang button{border:0;background:none;border-radius:8px;min-height:40px;padding:4px 14px;font-size:15px;font-weight:600}
+.lang button[aria-pressed=true]{background:var(--ink);color:#fff}
+:lang(ko){word-break:keep-all}
+.org{font-weight:600;margin:0!important;font-size:16px!important}
 .demo{background:var(--ink);color:#fff;text-align:center;padding:8px 16px;font-size:14px}
 .rule{margin:20px 0 0;padding:14px 16px;background:#fff;border:1px solid var(--line);border-radius:12px}
 .rule b{font-weight:600}
@@ -60,22 +65,22 @@ footer{position:sticky;bottom:0;background:#fff;border-top:1px solid var(--line)
 </style>
 </head>
 <body>
-<div class="demo" id="demo" hidden>โหมดทดลอง: กดส่งได้ แต่ผลโหวตจะไม่ถูกบันทึก</div>
+<div class="demo" id="demo" data-ko="연습 모드: 제출해도 투표가 기록되지 않습니다" hidden>โหมดทดลอง: กดส่งได้ แต่ผลโหวตจะไม่ถูกบันทึก</div>
 <header><div class="wrap">
-<p class="org">CGN THAI</p>
+<div class="top"><p class="org">CGN THAI</p><div class="lang" role="group" aria-label="ภาษา / 언어"><button type="button" data-l="th" lang="th">ไทย</button><button type="button" data-l="ko" lang="ko">한국어</button></div></div>
 <h1>Best of the Year 2026</h1>
-<p>อยากให้ทุกคนช่วยกันโหวตความดีความเลิศแห่งปี 2026</p>
+<p data-ko="2026년 한 해를 빛낸 사람들에게 함께 투표해 주세요">อยากให้ทุกคนช่วยกันโหวตความดีความเลิศแห่งปี 2026</p>
 </div></header>
 
 <main class="wrap" id="vote">
-<div class="rule"><b>❗ ห้ามซ้ำ</b> เลือก 1 คนต่อ 1 รางวัล ให้ครบ 14 รางวัล และอย่าลืมโหวตชื่อตัวเอง 1 ข้อ</div>
-<section id="meBox"><h2 id="meH">ข้าพเจ้ามีนามว่า</h2><div class="names" id="me" role="group" aria-labelledby="meH"></div></section>
-<section><h2>โหวตรางวัล</h2><div id="list"></div></section>
+<div class="rule"><b data-ko="❗ 중복 금지">❗ ห้ามซ้ำ</b> <span data-ko="상 하나에 한 명씩, 14개 상을 모두 골라 주세요. 자기 자신에게도 꼭 한 번 투표하세요.">เลือก 1 คนต่อ 1 รางวัล ให้ครบ 14 รางวัล และอย่าลืมโหวตชื่อตัวเอง 1 ข้อ</span></div>
+<section id="meBox"><h2 id="meH" data-ko="내 이름">ข้าพเจ้ามีนามว่า</h2><div class="names" id="me" role="group" aria-labelledby="meH"></div></section>
+<section><h2 data-ko="상 투표">โหวตรางวัล</h2><div id="list"></div></section>
 </main>
 
 <footer id="foot"><div class="wrap bar">
 <div class="prog"><span id="count" aria-live="polite"></span><div class="track"><i id="fill"></i></div></div>
-<button class="send" id="send">ส่งผลโหวต</button>
+<button class="send" id="send" data-ko="투표 제출">ส่งผลโหวต</button>
 </div></footer>
 
 <main class="wrap done" id="done" hidden></main>
@@ -105,6 +110,24 @@ const AWARDS=[
 const LIVE=location.hostname.endsWith('github.io');
 const KEY='cgn-best-2026'+(LIVE?'':'-demo');
 const $=id=>document.getElementById(id);
+let L='th';try{L=localStorage.getItem(KEY+'-lang')==='ko'?'ko':'th'}catch(e){}
+const t=(th,ko)=>L==='ko'?ko:th;
+const KO=[
+['배움과 성장상','늘 새로운 지식과 기술을 받아들이고, 그것으로 팀의 일을 더 좋게 만드는 사람'],
+['최고의 해결사상','막힐 때마다 믿고 찾게 되는 사람. 해결책을 잘 찾아 일이 실제로 앞으로 나아가게 하는 사람'],
+['한결같은 꾸준함상','일의 수준을 꾸준히 지키고, 달릴 때와 쉴 때를 알아 번아웃되지 않는 사람'],
+['스마트 워크상','더 빠른 방법이나 도구로 단계를 줄여, 필요 이상으로 힘들이지 않고도 좋은 결과를 내는 사람'],
+['창의력상','새로운 시각으로 보고, 팀의 일을 한 단계 끌어올리는 멋진 아이디어를 과감히 내는 사람'],
+['최고의 팀워크상','누구와도 원만하게 일하며, 함께 목표에 닿도록 조율하고 도와주는 사람'],
+['섬기는 마음상','기쁜 마음으로 일하고, 일을 가리지 않고 동료를 도우며, 모두의 유익을 먼저 생각하는 사람'],
+['경청과 조언상','잘 들어 주고, 일이든 일상이든 좋은 조언을 해 주어 이야기하면 마음이 놓이는 사람'],
+['격려의 말상','말이나 메시지로 늘 다른 사람을 격려하는 사람'],
+['존중상','다른 사람의 의견과 시간을 존중하고, 예의 있게 말해 모두가 소중하다고 느끼게 하는 사람'],
+['평정심상','압박을 잘 다스리고 감정적으로 대하지 않아, 정신없는 날에도 주변을 차분하게 만드는 사람'],
+['시간 약속상','회의 참석도 업무 마감도 시간을 잘 지켜, 모두의 일정이 딱 맞게 돌아가게 하는 사람'],
+['유연한 적응상','계획이 갑자기 바뀌거나 요청이 달라져도 불평 없이 바로 맞추어, 팀이 순조롭게 나아가도록 돕는 사람'],
+['열정과 추진력상','온 마음으로 일하고, 사랑하는 일에 헌신하며, 주변 사람도 함께 뛰고 싶게 만드는 사람']
+];
 const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 let S={me:null,v:Array(14).fill(null),sent:false};
@@ -115,6 +138,9 @@ function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className
 function toast(m){const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(timer);timer=setTimeout(()=>t.hidden=true,3200)}
 
 function draw(){
+  document.documentElement.lang=L;
+  document.querySelectorAll('[data-ko]').forEach(e=>{e.dataset.th??=e.textContent;e.textContent=t(e.dataset.th,e.dataset.ko)});
+  document.querySelectorAll('[data-l]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===L));
   $('demo').hidden=LIVE;
   $('vote').hidden=$('foot').hidden=S.sent; $('done').hidden=!S.sent;
   if(S.sent)return drawDone();
@@ -124,8 +150,8 @@ function draw(){
   $('list').replaceChildren(...AWARDS.map((a,i)=>{
     const c=el('article','award'+(open===i?' open':'')+(missing&&!S.v[i]?' miss':''));c.id='a'+i;
     const h=el('button','head');h.type='button';h.setAttribute('aria-expanded',open===i);
-    const m=el('span');m.append(el('span','t',a[1]),el('span','th',a[2]),el('span','d',a[3]));
-    h.append(el('span','num',i+1),m,el('span','pick'+(S.v[i]?' set':''),S.v[i]||'เลือก'));
+    const m=el('span');m.append(el('span','t',a[1]),el('span','th',t(a[2],KO[i][0])),el('span','d',t(a[3],KO[i][1])));
+    h.append(el('span','num',i+1),m,el('span','pick'+(S.v[i]?' set':''),S.v[i]||t('เลือก','선택')));
     h.onclick=()=>{open=open===i?-1:i;draw()};
     c.append(h);
     if(open===i){
@@ -133,28 +159,28 @@ function draw(){
       NAMES.forEach(n=>{
         const at=S.v.indexOf(n),on=at===i,used=at>-1&&!on;
         const b=el('button','n'+(on?' on':used?' used':''),n);b.type='button';b.setAttribute('aria-pressed',on);
-        if(used)b.append(el('small','','อยู่ข้อ '+(at+1)));
+        if(used)b.append(el('small','',t('อยู่ข้อ '+(at+1),(at+1)+'번에 있음')));
         b.onclick=()=>choose(i,n);g.append(b)});
       c.append(g)}
     return c}));
   const k=S.v.filter(Boolean).length;
-  $('count').textContent='โหวตแล้ว '+k+' จาก 14';$('fill').style.width=k/14*100+'%';
+  $('count').textContent=t('โหวตแล้ว '+k+' จาก 14','14개 중 '+k+'개 투표함');$('fill').style.width=k/14*100+'%';
 }
 function show(i){const e=$('a'+i);if(e)e.scrollIntoView({block:'center',behavior:'smooth'})}
 function choose(i,n){
   const at=S.v.indexOf(n);
   if(at===i){S.v[i]=null;save();return draw()}
-  if(at>-1){S.v[at]=null;toast('ย้าย '+n+' จากข้อ '+(at+1)+' มาข้อ '+(i+1)+' แล้ว กรุณาเลือกข้อ '+(at+1)+' ใหม่')}
+  if(at>-1){S.v[at]=null;toast(t('ย้าย '+n+' จากข้อ '+(at+1)+' มาข้อ '+(i+1)+' แล้ว กรุณาเลือกข้อ '+(at+1)+' ใหม่',n+': '+(at+1)+'번에서 '+(i+1)+'번으로 옮겼습니다. '+(at+1)+'번을 다시 골라 주세요'))}
   S.v[i]=n;
   let nx=S.v.findIndex((x,j)=>!x&&j>i);if(nx<0)nx=S.v.findIndex(x=>!x);
   open=nx;save();draw();if(nx>-1)show(nx);
 }
 $('send').onclick=async()=>{
-  if(!S.me){$('meBox').scrollIntoView({behavior:'smooth'});return toast('กรุณาเลือกชื่อของคุณก่อน')}
+  if(!S.me){$('meBox').scrollIntoView({behavior:'smooth'});return toast(t('กรุณาเลือกชื่อของคุณก่อน','먼저 내 이름을 골라 주세요'))}
   const e=S.v.findIndex(x=>!x);
-  if(e>-1){missing=true;open=e;draw();show(e);return toast('ยังเหลืออีก '+S.v.filter(x=>!x).length+' รางวัลที่ยังไม่ได้เลือก')}
-  if(new Set(S.v).size!==14)return toast('มีชื่อซ้ำ กรุณาตรวจสอบอีกครั้ง');
-  const b=$('send');b.disabled=true;b.textContent='กำลังส่ง…';
+  if(e>-1){missing=true;open=e;draw();show(e);return toast(t('ยังเหลืออีก '+S.v.filter(x=>!x).length+' รางวัลที่ยังไม่ได้เลือก','아직 고르지 않은 상이 '+S.v.filter(x=>!x).length+'개 있습니다'))}
+  if(new Set(S.v).size!==14)return toast(t('มีชื่อซ้ำ กรุณาตรวจสอบอีกครั้ง','중복된 이름이 있습니다. 다시 확인해 주세요'));
+  const b=$('send');b.disabled=true;b.textContent=t('กำลังส่ง…','제출 중…');
   try{
     if(LIVE){
       const p=new URLSearchParams();p.set('entry.'+NAME_ENTRY,S.me);
@@ -163,15 +189,16 @@ $('send').onclick=async()=>{
       await fetch(FORM,{method:'POST',mode:'no-cors',credentials:'omit',body:p});
     }
     S.sent=true;save();draw();scrollTo(0,0);
-  }catch(err){toast('ส่งไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ตแล้วกดส่งอีกครั้ง')}
-  b.disabled=false;b.textContent='ส่งผลโหวต';
+  }catch(err){toast(t('ส่งไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ตแล้วกดส่งอีกครั้ง','제출하지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요'))}
+  b.disabled=false;b.textContent=t('ส่งผลโหวต','투표 제출');
 };
 function drawDone(){
   const ol=el('ol');AWARDS.forEach((a,i)=>{const l=el('li');l.append(el('span','',(i+1)+'. '+a[1]),el('b','',S.v[i]));ol.append(l)});
-  const kids=[el('h2','','ขอบคุณ '+S.me),el('p','',LIVE?'ส่งผลโหวตเรียบร้อยแล้ว นี่คือสิ่งที่คุณเลือกไว้':'ทดลองส่งแล้ว (ไม่มีการบันทึกผล) นี่คือสิ่งที่คุณเลือกไว้'),ol];
-  if(!LIVE){const r=el('button','link','เริ่มทดลองใหม่');r.onclick=()=>{S={me:null,v:Array(14).fill(null),sent:false};open=0;missing=false;save();draw();scrollTo(0,0)};kids.push(r)}
+  const kids=[el('h2','',t('ขอบคุณ '+S.me,S.me+'님, 감사합니다')),el('p','',LIVE?t('ส่งผลโหวตเรียบร้อยแล้ว นี่คือสิ่งที่คุณเลือกไว้','투표가 제출되었습니다. 선택하신 내용입니다'):t('ทดลองส่งแล้ว (ไม่มีการบันทึกผล) นี่คือสิ่งที่คุณเลือกไว้','연습 제출입니다 (기록되지 않음). 선택하신 내용입니다')),ol];
+  if(!LIVE){const r=el('button','link',t('เริ่มทดลองใหม่','다시 연습하기'));r.onclick=()=>{S={me:null,v:Array(14).fill(null),sent:false};open=0;missing=false;save();draw();scrollTo(0,0)};kids.push(r)}
   $('done').replaceChildren(...kids);
 }
+document.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{L=b.dataset.l;try{localStorage.setItem(KEY+'-lang',L)}catch(e){}$('toast').hidden=true;draw()});
 draw();
 </script>
 </body>
